@@ -5,6 +5,11 @@ package dev.tr7zw.exordium.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 *///? } else {
 import java.util.List;
@@ -29,13 +34,25 @@ public class GuiRendererMixin {
 
     //? if >= 26.3 {
     /*
+    @Shadow
+    @Final
+    private GuiRenderState renderState;
+
     @Unique
     private boolean exordium$replayingHud;
+
+    @Unique
+    @SuppressWarnings("PMD.CompareObjectsWithEquals")
+    private boolean exordium$ownsHudState() {
+        GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+        // Overlay renderers have their own state and must never capture or replay the main HUD.
+        return gameRenderer != null && renderState == gameRenderer.gameRenderState().guiRenderState;
+    }
 
     @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;prepare()V"))
     private boolean exordium$prepareGui(GuiRenderer guiRenderer) {
         ExordiumModBase mod = ExordiumModBase.instance;
-        exordium$replayingHud = mod != null && mod.getMainBuffer().willReplay();
+        exordium$replayingHud = mod != null && exordium$ownsHudState() && mod.getMainBuffer().willReplay();
         return !exordium$replayingHud;
     }
 
@@ -47,7 +64,7 @@ public class GuiRendererMixin {
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;draw()V"))
     private void drawWrapper(GuiRenderer guiRenderer, Operation<Void> operation) {
-        if (ExordiumModBase.instance == null) {
+        if (ExordiumModBase.instance == null || !exordium$ownsHudState()) {
             operation.call(guiRenderer);
             return;
         }
@@ -68,7 +85,7 @@ public class GuiRendererMixin {
     @ModifyExpressionValue(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;mainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"))
     private RenderTarget captureTarget(RenderTarget original) {
         ExordiumModBase mod = ExordiumModBase.instance;
-        RenderTarget target = mod == null ? null : mod.getTemporaryScreenOverwrite();
+        RenderTarget target = mod != null && exordium$ownsHudState() ? mod.getTemporaryScreenOverwrite() : null;
         return target == null ? original : target;
     }
     *///? } else {
