@@ -1,10 +1,12 @@
-<img src="https://raw.githubusercontent.com/tr7zw/Exordium/1.19/Shared/src/main/resources/assets/exordium/icon.png" align="right" width=200>
+<img src="src/main/resources/icon.png" alt="Exordium logo" align="right" width="160">
 
-# Exordium
+# Modern Exordium
 
-__Render the HUD and screens at a lower framerate to speed up what's really important: the worldrendering.__
+**Exordium Modern** brings Exordium's configurable HUD frame-rate limit to Minecraft Java 26.3 on Fabric. It frees up CPU and GPU time for rendering the world.
 
-Renders the HUD at a lower fixed framerate (configurable in the settings), freeing up CPU and GPU time for the world rendering. There is no good reason to render the hotbar at 100+ FPS.
+Download the JAR from [GitHub Releases](https://github.com/Peaks2000/Modern-Exordium/releases) and place it in your instance's `mods` folder alongside [Fabric API](https://modrinth.com/mod/fabric-api). Mod Menu provides access to the settings.
+
+Original Exordium by tr7zw and katietheqt. Peaks2000 co-created Exordium Modern and maintains the 26.3 port. [Original repository](https://github.com/tr7zw/Exordium)
 
 ## Compatibility
 
@@ -21,7 +23,7 @@ __This is still work in progress software! There will be issues, please report t
 - Scoreboard
 - Chat
 
-### Tested and working with
+### Compatibility reported by upstream Exordium
 
 - Sodium
 - Iris
@@ -43,14 +45,6 @@ __This is still work in progress software! There will be issues, please report t
 
 This feature is still not done (disabled by default) and has mainly transparency issues. It heavily speeds up mods like REI (Roughly Enough Items), but with visual issues.
 
-### Downloads
-
-- [Curseforge](https://www.curseforge.com/minecraft/mc-mods/exordium)
-- [Modrinth](https://modrinth.com/mod/exordium)
-
 ## License
 
-This project is licensed under [``tr7zw Protective License``](LICENSE).
-This license does not allow others to distribute the software/derivative works(in source or binary form).
-You have to contact the author to get permission for redistribution. (For example: Modpacks(that are not hosted on CurseForge), "Clients", mod hosting sites).
-Keep in mind that [Githubs TOS](https://docs.github.com/en/github/site-policy/github-terms-of-service#d-user-generated-content) and [Overwolfs TOS](https://www.overwolf.com/legal/terms/) apply at their respective places. This (among other things) means you don't need to ask to include the mod in a CurseForge Modpack and that by contributing code it explicitly gets the same license as the repository.
+See the [license included with Exordium](LICENSE).

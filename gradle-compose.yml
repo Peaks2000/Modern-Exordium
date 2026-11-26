@@ -1,20 +1,19 @@
 version: '0.0.2'
 source: "https://github.com/tr7zw/ProcessedModTemplate/tree/master"
 replacements:
-  name: "Exordium"
+  name: "Exordium Modern"
   id: "exordium"
-  version: "2.1.1"
+  version: "0.1"
+  author: "tr7zw, katietheqt, Peaks2000"
   description: "Renders the UI at a lower framerate to give the gameplay more legroom."
-  homepageUrl: "https://modrinth.com/mod/exordium"
-  sourcesUrl: "https://github.com/tr7zw/Exordium"
-  issuesUrl: "https://github.com/tr7zw/Exordium/issues"
+  homepageUrl: "https://github.com/Peaks2000/Modern-Exordium"
+  sourcesUrl: "https://github.com/Peaks2000/Modern-Exordium"
+  issuesUrl: "https://github.com/Peaks2000/Modern-Exordium/issues"
   fabric_entrypoint: "dev.tr7zw.exordium.ExordiumMod"
   fabric_modmenu_entrypoint: "dev.tr7zw.exordium.ExordiumModMenu"
   relocationpackage: "dev.tr7zw.exordium"
   licenseName: "GNU General Public License v3"
   licensename: "LICENSE"
-  modrinthid: DynYZEae
-  curseforgeid: 681953
   versionlessname: "Exordium-Versionless"
   fabric_dependencies: "
     if (stonecutter.eval(mcVersion, '<= 26.0')) {\n
@@ -28,10 +27,6 @@ replacements:
     modCompileOnly 'maven.modrinth:xaeros-minimap:25.2.12_NeoForge_1.21.8'\n
     "
 enabledFlags:
-  - autopublish
-  - publishFabric
-  - modrinth
-  - curseforge
   - versionless
   - includeLibs
   - addTRansitionLib

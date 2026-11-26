@@ -2,16 +2,17 @@
     "schemaVersion": 1,
     "id": "exordium",
     "version": "${version}",
-    "name": "Exordium",
+    "name": "${mod_name}",
     "description": "Render the ingame gui on its own FPS limiter",
     "authors": [
         "tr7zw",
-        "katietheqt"
+        "katietheqt",
+        "Peaks2000"
     ],
     "contact": {
-        "homepage": "https://github.com/tr7zw",
-        "sources": "https://github.com/tr7zw",
-        "issues": "https://github.com/tr7zw"
+        "homepage": "${homepage_url}",
+        "sources": "${sources_url}",
+        "issues": "${issues_url}"
     },
     "license": "GNU General Public License v3",
     "icon": "icon.png",
