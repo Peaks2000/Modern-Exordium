@@ -35,6 +35,7 @@ logs/
 
 # compose
 
+/.github/workflows/tag.yml
 *.gradle
 *.properties
 gradle/wrapper
