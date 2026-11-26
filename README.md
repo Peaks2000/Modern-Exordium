@@ -2,11 +2,11 @@
 
 # Modern Exordium
 
-**Exordium Modern** brings Exordium's configurable HUD frame-rate limit to Minecraft Java 26.3 on Fabric. It frees up CPU and GPU time for rendering the world.
+**Exordium Modern** brings Exordium's configurable HUD frame-rate limit to Minecraft Java 26.3 and beyond on Fabric. It frees up CPU and GPU time for rendering the world.
 
 Download the JAR from [GitHub Releases](https://github.com/Peaks2000/Modern-Exordium/releases) and place it in your instance's `mods` folder alongside [Fabric API](https://modrinth.com/mod/fabric-api). Mod Menu provides access to the settings.
 
-Original Exordium by tr7zw and katietheqt. Peaks2000 co-created Exordium Modern and maintains the 26.3 port. [Original repository](https://github.com/tr7zw/Exordium)
+Original Exordium was created by tr7zw and katietheqt. Peaks2000 co-created Exordium Modern and maintains the 26.3 port. [Original repository](https://github.com/tr7zw/Exordium)
 
 ## Compatibility
 
