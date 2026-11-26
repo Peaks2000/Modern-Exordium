@@ -2,6 +2,7 @@ package dev.tr7zw.exordium.components;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 //? if >= 26.3 {
@@ -16,19 +17,23 @@ import net.minecraft.client.Minecraft;
 
 public class BufferedComponent {
 
-    //? if >= 26.3 {
-    /*
-    private final RenderTarget guiTarget = new TextureTarget("BufferedComponent", 100, 100, GpuFormat.RGBA8_UNORM,
-            GpuFormat.D32_FLOAT);
-    *///? } else {
-    private final RenderTarget guiTarget = new TextureTarget("BufferedComponent", 100, 100, true);
-    //? }
-    private final ScreenTracker screenTracker = new ScreenTracker(guiTarget);
+    private RenderTarget guiTarget;
+    private ScreenTracker screenTracker;
 
+    @SuppressWarnings("PMD.CloseResource")
     public void captureComponent() {
-        if (needsResize()) {
-            screenTracker.updateState();
+        Window window = Minecraft.getInstance().getWindow();
+        if (guiTarget == null) {
+            //? if >= 26.3 {
+            /*
+            guiTarget = new TextureTarget("BufferedComponent", window.getWidth(), window.getHeight(),
+                    GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
+            *///? } else {
+            guiTarget = new TextureTarget("BufferedComponent", window.getWidth(), window.getHeight(), true);
+            //? }
+            screenTracker = new ScreenTracker(guiTarget);
         }
+        screenTracker.updateState(window);
         //? if >= 26.3 {
         /*
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(guiTarget.getColorTexture(),
@@ -40,8 +45,8 @@ public class BufferedComponent {
         ExordiumModBase.instance.setTemporaryScreenOverwrite(guiTarget);
     }
 
-    public boolean needsResize() {
-        return screenTracker.hasChanged();
+    public boolean needsRefresh() {
+        return screenTracker == null || screenTracker.hasChanged(Minecraft.getInstance().getWindow());
     }
 
     public void blitToMainTarget() {

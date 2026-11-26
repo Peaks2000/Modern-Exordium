@@ -9,11 +9,18 @@ import net.minecraft.client.Minecraft;
 
 public final class BufferInstance {
 
+    private enum FrameMode {
+        VANILLA, CAPTURE, REPLAY
+    }
+
     private final BufferedComponent buffer;
     private final PacingTracker pacing = new PacingTracker();
     private final Supplier<Config.ComponentSettings> settings;
 
     private boolean isCapturing = false;
+    private FrameMode frameMode = FrameMode.VANILLA;
+    private boolean frameDecided;
+    private long frameTime;
 
     public BufferInstance(Supplier<Config.ComponentSettings> settings) {
         this.buffer = new BufferedComponent();
@@ -32,47 +39,51 @@ public final class BufferInstance {
         //? }
     }
 
-    /**
-     * Tries to render the buffer. Returns false if the buffer was not rendered and
-     * the normal render logic should be used.
-     * 
-     * @return
-     */
+    /** Returns true if the cached HUD was drawn. */
     public boolean renderBuffer() {
-        if (!enabled()) {
-            //? if >= 26.3 {
-            /*
-            pacing.setCooldown(0);
-            pacing.clearFlag();
-            *///? }
-            return false;
-        }
-        //? if >= 26.3 {
-        /*
-        boolean updateFrame = buffer.needsResize() || pacing.isCooldownOver();
-        *///? } else {
-        boolean updateFrame = pacing.isCooldownOver();
-        //? }
-
-        pacing.clearFlag();
-        if (updateFrame) {
-            // start capturing
-            isCapturing = true;
-            buffer.captureComponent();
-            return false;
-        }
-        // we just render this buffered component
-        buffer.blitToMainTarget();
-        return true;
+        FrameMode mode = getFrameMode();
+        frameDecided = false;
+        return switch (mode) {
+            case VANILLA -> {
+                pacing.reset();
+                yield false;
+            }
+            case CAPTURE -> {
+                buffer.captureComponent();
+                isCapturing = true;
+                yield false;
+            }
+            case REPLAY -> {
+                buffer.blitToMainTarget();
+                yield true;
+            }
+        };
     }
 
     public boolean skipGuiRendering() {
-        //? if >= 26.3 {
-        /*
-        return enabled() && !buffer.needsResize() && !pacing.isCooldownOver();
-        *///? } else {
-        return enabled() && !pacing.isCooldownOver();
-        //? }
+        frameMode = selectFrameMode();
+        frameDecided = true;
+        return frameMode == FrameMode.REPLAY;
+    }
+
+    public boolean willReplay() {
+        return getFrameMode() == FrameMode.REPLAY;
+    }
+
+    private FrameMode getFrameMode() {
+        if (!frameDecided) {
+            frameMode = selectFrameMode();
+            frameDecided = true;
+        }
+        return frameMode;
+    }
+
+    private FrameMode selectFrameMode() {
+        if (!enabled()) {
+            return FrameMode.VANILLA;
+        }
+        frameTime = System.nanoTime();
+        return pacing.isDue(frameTime) || buffer.needsRefresh() ? FrameMode.CAPTURE : FrameMode.REPLAY;
     }
 
     /**
@@ -86,9 +97,9 @@ public final class BufferInstance {
             return;
         }
         isCapturing = false;
-        pacing.setCooldown(System.currentTimeMillis() + (1000 / settings.get().getMaxFps()));
         buffer.finishCapture();
         buffer.blitToMainTarget();
+        pacing.recordRefresh(frameTime, settings.get().getMaxFps());
     }
 
     //? if >= 26.3 {
@@ -97,7 +108,7 @@ public final class BufferInstance {
         if (isCapturing) {
             isCapturing = false;
             buffer.finishCapture();
-            pacing.setCooldown(0);
+            pacing.reset();
         }
     }
     *///? }

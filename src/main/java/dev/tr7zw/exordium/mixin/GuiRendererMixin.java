@@ -3,12 +3,12 @@ package dev.tr7zw.exordium.mixin;
 //? if >= 26.3 {
 /*
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import org.spongepowered.asm.mixin.Unique;
 *///? } else {
 import java.util.List;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass.Draw;
 //? }
@@ -24,10 +24,27 @@ import dev.tr7zw.exordium.components.BufferInstance;
 import net.minecraft.client.gui.render.GuiRenderer;
 
 @Mixin(GuiRenderer.class)
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 public class GuiRendererMixin {
 
     //? if >= 26.3 {
     /*
+    @Unique
+    private boolean exordium$replayingHud;
+
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;prepare()V"))
+    private boolean exordium$prepareGui(GuiRenderer guiRenderer) {
+        ExordiumModBase mod = ExordiumModBase.instance;
+        exordium$replayingHud = mod != null && mod.getMainBuffer().willReplay();
+        return !exordium$replayingHud;
+    }
+
+    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;clearUnusedOversizedItemRenderers()V"))
+    private boolean exordium$evictUnusedItems(GuiRenderer guiRenderer) {
+        // Cached frames do not mark items as used. Keep their renderers until the next capture.
+        return !exordium$replayingHud;
+    }
+
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;draw()V"))
     private void drawWrapper(GuiRenderer guiRenderer, Operation<Void> operation) {
         if (ExordiumModBase.instance == null) {
@@ -57,11 +74,6 @@ public class GuiRendererMixin {
     *///? } else {
     @Shadow
     private List<Draw> draws;
-
-    @Inject(method = "prepare", at = @At("HEAD"), cancellable = true)
-    private void prepare(CallbackInfo ci) {
-
-    }
 
     @WrapOperation(method = "render", at = {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;draw(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"), })

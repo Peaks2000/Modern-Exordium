@@ -1,25 +1,27 @@
 package dev.tr7zw.exordium.util;
 
-import lombok.Getter;
-import lombok.Setter;
+public final class PacingTracker {
 
-public class PacingTracker {
+    private static final long NANOS_PER_SECOND = 1_000_000_000L;
 
-    @Getter
-    @Setter
-    private long cooldown = 0;
-    private Boolean cooldownOver = null;
+    private long refreshInterval;
+    private long nextRefresh;
 
-    public boolean isCooldownOver() {
-        if (cooldownOver != null) {
-            return cooldownOver;
-        }
-        cooldownOver = System.currentTimeMillis() > cooldown;
-        return cooldownOver;
+    public boolean isDue(long now) {
+        return refreshInterval == 0 || now - nextRefresh >= 0;
     }
 
-    public void clearFlag() {
-        cooldownOver = null;
+    public void recordRefresh(long now, int maxFps) {
+        long interval = Math.max(1L, NANOS_PER_SECOND / Math.max(1, maxFps));
+        long overdue = now - nextRefresh;
+        // Keep the original cadence when a refresh lands late or misses several intervals.
+        long elapsed = refreshInterval == interval && overdue >= 0 ? overdue % interval : 0;
+        nextRefresh = now + interval - elapsed;
+        refreshInterval = interval;
+    }
+
+    public void reset() {
+        refreshInterval = 0;
     }
 
 }
