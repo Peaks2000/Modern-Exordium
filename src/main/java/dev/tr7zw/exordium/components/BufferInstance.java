@@ -21,8 +21,15 @@ public final class BufferInstance {
     }
 
     public boolean enabled() {
+        //? if >= 26.3 {
+        /*
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.level != null && minecraft.gui.screen() == null && minecraft.gui.overlay() == null
+                && !minecraft.gui.hud.isHidden() && settings.get().isEnabled() && ExordiumModBase.instance.isInitialized();
+        *///? } else {
         return Minecraft.getInstance().screen == null && settings.get().isEnabled()
                 && ExordiumModBase.instance.isInitialized();
+        //? }
     }
 
     /**
@@ -33,10 +40,19 @@ public final class BufferInstance {
      */
     public boolean renderBuffer() {
         if (!enabled()) {
-            // not enabled, skip
+            //? if >= 26.3 {
+            /*
+            pacing.setCooldown(0);
+            pacing.clearFlag();
+            *///? }
             return false;
         }
+        //? if >= 26.3 {
+        /*
+        boolean updateFrame = buffer.needsResize() || pacing.isCooldownOver();
+        *///? } else {
         boolean updateFrame = pacing.isCooldownOver();
+        //? }
 
         pacing.clearFlag();
         if (updateFrame) {
@@ -46,13 +62,17 @@ public final class BufferInstance {
             return false;
         }
         // we just render this buffered component
-        buffer.getGuiTarget()
-                .blitAndBlendToTexture(Minecraft.getInstance().getMainRenderTarget().getColorTextureView());
+        buffer.blitToMainTarget();
         return true;
     }
 
     public boolean skipGuiRendering() {
+        //? if >= 26.3 {
+        /*
+        return enabled() && !buffer.needsResize() && !pacing.isCooldownOver();
+        *///? } else {
         return enabled() && !pacing.isCooldownOver();
+        //? }
     }
 
     /**
@@ -68,8 +88,18 @@ public final class BufferInstance {
         isCapturing = false;
         pacing.setCooldown(System.currentTimeMillis() + (1000 / settings.get().getMaxFps()));
         buffer.finishCapture();
-        buffer.getGuiTarget()
-                .blitAndBlendToTexture(Minecraft.getInstance().getMainRenderTarget().getColorTextureView());
+        buffer.blitToMainTarget();
     }
+
+    //? if >= 26.3 {
+    /*
+    public void abortCapture() {
+        if (isCapturing) {
+            isCapturing = false;
+            buffer.finishCapture();
+            pacing.setCooldown(0);
+        }
+    }
+    *///? }
 
 }

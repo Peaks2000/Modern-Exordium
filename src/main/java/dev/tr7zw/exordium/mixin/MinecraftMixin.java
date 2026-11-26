@@ -7,7 +7,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
+//? if >= 26.3 {
+/*
+import net.minecraft.client.gui.Gui;
+*///? } else {
 import com.mojang.blaze3d.pipeline.RenderTarget;
+//? }
 
 import dev.tr7zw.exordium.ExordiumModBase;
 import net.minecraft.client.Minecraft;
@@ -20,13 +25,18 @@ import net.minecraft.client.Minecraft;
  * @author tr7zw
  *
  */
+//? if >= 26.3 {
+/*
+@Mixin(Gui.class)
+*///? } else {
 @Mixin(Minecraft.class)
+//? }
 public class MinecraftMixin {
 
-    @Shadow
-    private static Minecraft instance;
+    @Unique
     private boolean naggedThisSession = false;
 
+    //? if < 26.3 {
     @Inject(method = "getMainRenderTarget", at = @At("HEAD"), cancellable = true)
     public void getMainRenderTarget(CallbackInfoReturnable<RenderTarget> ci) {
         if (ExordiumModBase.instance == null) {
@@ -39,25 +49,33 @@ public class MinecraftMixin {
         }
     }
 
-    //    @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;allowsMultiplayer()Z", shift = Shift.BEFORE), method = "Lnet/minecraft/client/Minecraft;<init>(Lnet/minecraft/client/main/GameConfig;)V")
-    //    private void init(GameConfig config, CallbackInfo info) {
-    //       System.loadLibrary("renderdoc");
-    //    }
+    //? }
 
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     public void setScreen(Screen screen, CallbackInfo ci) {
-        if (!naggedThisSession && !ExordiumModBase.instance.config.iKnowThisIsNotAnActivelyDevelopedMod
-                && screen != null && screen instanceof TitleScreen) {
+        if (!naggedThisSession && ExordiumModBase.instance != null
+                && !ExordiumModBase.instance.config.iKnowThisIsNotAnActivelyDevelopedMod && screen instanceof TitleScreen) {
             // Only nag once per session
             naggedThisSession = true;
-            Minecraft.getInstance().setScreen(new ConfirmScreen(b -> {
+            ConfirmScreen warning = new ConfirmScreen(b -> {
                 if (b) {
                     ExordiumModBase.instance.config.iKnowThisIsNotAnActivelyDevelopedMod = true;
                     ExordiumModBase.instance.writeConfig();
                 }
+                //? if >= 26.3 {
+                /*
+                Minecraft.getInstance().gui.setScreen(screen);
+                *///? } else {
                 Minecraft.getInstance().setScreen(screen);
+                //? }
             }, ComponentProvider.translatable("text.exordium.warning"),
-                    ComponentProvider.translatable("text.exordium.warning_desc")));
+                    ComponentProvider.translatable("text.exordium.warning_desc"));
+            //? if >= 26.3 {
+            /*
+            Minecraft.getInstance().gui.setScreen(warning);
+            *///? } else {
+            Minecraft.getInstance().setScreen(warning);
+            //? }
             ci.cancel();
         }
     }

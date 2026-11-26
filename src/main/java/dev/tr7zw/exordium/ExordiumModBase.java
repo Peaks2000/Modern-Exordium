@@ -90,12 +90,11 @@ public class ExordiumModBase {
     }
 
     public void writeConfig() {
-        if (settingsFile.exists())
-            settingsFile.delete();
         try {
+            Files.createDirectories(settingsFile.toPath().getParent());
             Files.writeString(settingsFile.toPath(), gson.toJson(config));
-        } catch (IOException e1) {
-            e1.printStackTrace();
+        } catch (IOException exception) {
+            LOGGER.error("Could not write Exordium's config", exception);
         }
     }
 

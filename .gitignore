@@ -38,6 +38,8 @@ logs/
 *.gradle
 *.properties
 gradle/wrapper
+/buildSrc/
+/CONTRIBUTING.md
 VersionShared
 UtilityCode
 formatter.xml

@@ -12,7 +12,7 @@ replacements:
   fabric_modmenu_entrypoint: "dev.tr7zw.exordium.ExordiumModMenu"
   relocationpackage: "dev.tr7zw.exordium"
   licenseName: "GNU General Public License v3"
-  licensename: "LICENSE-Exordium"
+  licensename: "LICENSE"
   modrinthid: DynYZEae
   curseforgeid: 681953
   versionlessname: "Exordium-Versionless"
