@@ -50,7 +50,11 @@ public class BufferedComponent {
     }
 
     public void blitToMainTarget() {
-        //? if >= 26.3 {
+        //? if >= 26.4 {
+        /*
+        RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        guiTarget.blitAndBlendToTexture(mainTarget.getColorTextureView());
+        *///? } else if >= 26.3 {
         /*
         RenderTarget mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         guiTarget.blitAndBlendToTexture(mainTarget.getColorTextureView(), null);
