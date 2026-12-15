@@ -20,8 +20,6 @@ import dev.tr7zw.exordium.components.BufferInstance;
 import dev.tr7zw.exordium.config.ExordiumConfigScreen;
 import dev.tr7zw.exordium.versionless.config.Config;
 import dev.tr7zw.exordium.versionless.config.ConfigUpgrader;
-import dev.tr7zw.transition.loader.ModLoaderEventUtil;
-import dev.tr7zw.transition.loader.ModLoaderUtil;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.gui.screens.Screen;
@@ -64,10 +62,12 @@ public class ExordiumModBase {
                 writeConfig(); // Config got modified
             }
         }
-        ModLoaderUtil.registerConfigScreen(s -> createConfigScreen(s));
-        ModLoaderEventUtil.registerClientTickStartListener(() -> {
-            isInitialized = true;
-        });
+        //? if fabric {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(client -> isInitialized = true);
+        //? } else {
+        /*
+        isInitialized = true;
+        *///? }
         if (doesClassExist("xaero.common.core.XaeroMinimapCore")) {
             customRenderHooks.add(new XaeroMinimapCompat());
         }
@@ -99,7 +99,7 @@ public class ExordiumModBase {
     }
 
     Screen createConfigScreen(Screen parent) {
-        return new ExordiumConfigScreen(parent).createScreen();
+        return new ExordiumConfigScreen(parent);
     }
 
     public static void setForceBlend(boolean forceBlend) {

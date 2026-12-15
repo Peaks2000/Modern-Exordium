@@ -1,6 +1,6 @@
 package dev.tr7zw.exordium.mixin;
 
-import dev.tr7zw.transition.mc.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.screens.*;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
@@ -68,8 +68,8 @@ public class MinecraftMixin {
                 *///? } else {
                 Minecraft.getInstance().setScreen(screen);
                 //? }
-            }, ComponentProvider.translatable("text.exordium.warning"),
-                    ComponentProvider.translatable("text.exordium.warning_desc"));
+            }, Component.translatable("text.exordium.warning"),
+                    Component.translatable("text.exordium.warning_desc"));
             //? if >= 26.3 {
             /*
             Minecraft.getInstance().gui.setScreen(warning);

@@ -15,7 +15,7 @@ import net.minecraft.client.gui.Hud;
 
 @Mixin(value = Hud.class, priority = 1500)
 *///? } else {
-import dev.tr7zw.transition.mc.ComponentProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.Gui;
 
 @Mixin(value = Gui.class, priority = 1500)
@@ -38,10 +38,10 @@ public class GuiMixin {
             //? if < 26.3 {
             // Keep the draw list nonempty so the renderer can replay the buffer.
             //? if >= 26.0 {
-            guiGraphics.text(Minecraft.getInstance().font, ComponentProvider.literal("Missingno."), 10, 10, -1);
+            guiGraphics.text(Minecraft.getInstance().font, Component.literal("Missingno."), 10, 10, -1);
             //? } else {
             /*
-            guiGraphics.drawString(Minecraft.getInstance().font, ComponentProvider.literal("Missingno."), 10, 10, -1);
+            guiGraphics.drawString(Minecraft.getInstance().font, Component.literal("Missingno."), 10, 10, -1);
             *///? }
             //? }
             //? if >= 26.4 {

@@ -6,15 +6,16 @@
 // import net.minecraftforge.fml.DistExecutor;
 // import net.minecraftforge.fml.common.Mod;
 // import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-// import dev.tr7zw.transition.loader.ModLoaderUtil;
 //
 // @Mod("exordium")
 // public class ExordiumBootstrap {
 //
 //    public ExordiumBootstrap(FMLJavaModLoadingContext context) {
-//        ModLoaderUtil.setModLoadingContext(context);
 //            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> { 
-//         new ExordiumModBase().onInitialize();
+//         ExordiumModBase mod = new ExordiumModBase();
+//         mod.onInitialize();
+//         context.registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+//                 () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> mod.createConfigScreen(parent)));
 //        });
 //    }
 //    public ExordiumBootstrap() {
@@ -33,7 +34,7 @@
  @Mod("exordium")
  public class ExordiumBootstrap {
 
-    public ExordiumBootstrap() {
+    public ExordiumBootstrap(net.neoforged.bus.api.IEventBus bus, net.neoforged.fml.ModContainer container) {
         //? if < 1.21.9 {
         /^
          if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -41,7 +42,10 @@
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             //? }
-                dev.tr7zw.transition.loader.ModLoaderEventUtil.registerClientSetupListener(() -> new ExordiumModBase().onInitialize());
+                ExordiumModBase mod = new ExordiumModBase();
+                bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> mod.onInitialize());
+                container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                        (owner, parent) -> mod.createConfigScreen(parent));
             }
     }
     

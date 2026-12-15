@@ -1,87 +1,58 @@
 package dev.tr7zw.exordium.config;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import dev.tr7zw.exordium.ExordiumModBase;
 import dev.tr7zw.exordium.versionless.config.Config;
-import dev.tr7zw.transition.mc.ComponentProvider;
-import dev.tr7zw.trender.gui.client.AbstractConfigScreen;
-import dev.tr7zw.trender.gui.client.BackgroundPainter;
-import dev.tr7zw.trender.gui.widget.WButton;
-import dev.tr7zw.trender.gui.widget.WGridPanel;
-import dev.tr7zw.trender.gui.widget.WTabPanel;
-import dev.tr7zw.trender.gui.widget.data.Insets;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 
-public class ExordiumConfigScreen extends AbstractConfigScreen {
+public class ExordiumConfigScreen extends Screen {
 
-    public ExordiumConfigScreen(Screen lastScreen) {
-        super(ComponentProvider.translatable("text.exordium.title"), lastScreen);
+    private final Screen parent;
 
-        List<OptionInstance> options = new ArrayList<>();
-
-        addSettings(options, ExordiumModBase.instance.config.globalSettings, "global");
-
-        WGridPanel root = new WGridPanel(8);
-        root.setBackgroundPainter(BackgroundPainter.VANILLA);
-        root.setInsets(Insets.ROOT_PANEL);
-        setRootPanel(root);
-
-        WTabPanel wTabPanel = new WTabPanel();
-
-        var generalOptionList = createOptionList(options);
-        generalOptionList.setGap(-1);
-        generalOptionList.setSize(14 * 20, 9 * 20);
-        wTabPanel.add(generalOptionList,
-                b -> b.title(ComponentProvider.translatable("text.exordium.tab.general_options")));
-
-        wTabPanel.layout();
-        root.add(wTabPanel, 0, 2);
-
-        WButton doneButton = new WButton(CommonComponents.GUI_DONE);
-        doneButton.setOnClick(() -> {
-            save();
-            //? if >= 26.3 {
-            /*
-            Minecraft.getInstance().gui.setScreen(lastScreen);
-            *///? } else {
-            Minecraft.getInstance().setScreen(lastScreen);
-            //? }
-        });
-        root.add(doneButton, 0, 27, 6, 2);
-
-        WButton resetButton = new WButton(ComponentProvider.translatable("controls.reset"));
-        resetButton.setOnClick(() -> {
-            reset();
-            root.layout();
-        });
-        root.add(resetButton, 37, 27, 6, 2);
-
-        root.setBackgroundPainter(BackgroundPainter.VANILLA);
-
-        root.validate(this);
-        root.setHost(this);
-    }
-
-    private void addSettings(List<OptionInstance> options, Config.ComponentSettings settings, String name) {
-        options.add(getOnOffOption("text.exordium.setting." + name + ".enabled", () -> settings.isEnabled(),
-                (b) -> settings.setEnabled(b)));
-        options.add(getIntOption("text.exordium.setting." + name + ".fps", 5, 240, () -> settings.getMaxFps(),
-                (v) -> settings.setMaxFps(v)));
+    public ExordiumConfigScreen(Screen parent) {
+        super(Component.translatable("text.exordium.title"));
+        this.parent = parent;
     }
 
     @Override
-    public void save() {
-        ExordiumModBase.instance.writeConfig();
+    protected void init() {
+        Config.ComponentSettings settings = ExordiumModBase.instance.config.globalSettings;
+        int left = width / 2 - 140;
+        int top = height / 2 - 30;
+        addRenderableWidget(new StringWidget(left, top - 26, 280, 16, title, font));
+
+        OptionInstance<Boolean> enabled = OptionInstance.createBoolean("text.exordium.setting.global.enabled",
+                OptionInstance.cachedConstantTooltip(Component.translatable("text.exordium.setting.global.enabled.tooltip")),
+                settings.isEnabled(), settings::setEnabled);
+        OptionInstance<Integer> fps = new OptionInstance<>("text.exordium.setting.global.fps",
+                OptionInstance.cachedConstantTooltip(Component.translatable("text.exordium.setting.global.fps.tooltip")),
+                (label, value) -> CommonComponents.optionNameValue(label, Component.literal(value.toString())),
+                new OptionInstance.IntRange(5, 240), settings.getMaxFps(), settings::setMaxFps);
+        addRenderableWidget(enabled.createButton(minecraft.options, left, top, 280));
+        addRenderableWidget(fps.createButton(minecraft.options, left, top + 24, 280));
+
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+                .bounds(left, top + 60, 138, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("controls.reset"), button -> {
+            ExordiumModBase.instance.config = new Config();
+            ExordiumModBase.instance.writeConfig();
+            rebuildWidgets();
+        }).bounds(left + 142, top + 60, 138, 20).build());
     }
 
     @Override
-    public void reset() {
-        ExordiumModBase.instance.config = new Config();
+    public void onClose() {
         ExordiumModBase.instance.writeConfig();
+        //? if >= 26.3 {
+        /*
+        minecraft.gui.setScreen(parent);
+        *///? } else {
+        minecraft.setScreen(parent);
+        //? }
     }
 
 }
