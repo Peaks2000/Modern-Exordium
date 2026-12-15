@@ -9,6 +9,13 @@ PeaksManager reads this file to find the latest compatible Fabric JAR. For each 
   "releases": [
     {
       "minecraft": "~26.4",
+      "version": "1.3.0",
+      "publishedAt": "2026-12-15T07:29:38Z",
+      "url": "https://github.com/Peaks2000/Modern-Exordium/releases/download/1.3.0/exordium-modern-fabric-1.3.0-mc26.4.jar",
+      "sha256": "123551579919eaeebd4c66539b2cd95a4837222d29218dc1fb8e440b5d11c6fa"
+    },
+    {
+      "minecraft": "~26.4",
       "version": "1.2.0",
       "publishedAt": "2026-12-08T18:50:37Z",
       "url": "https://github.com/Peaks2000/Modern-Exordium/releases/download/1.2.0/exordium-modern-fabric-1.2.0-mc26.4.jar",
