@@ -176,6 +176,7 @@ fi
 
 
 "$JAVACMD" -jar $COMPOSE
+"$JAVACMD" "$APP_HOME/gradle/PackFormats.java" "$APP_HOME" || exit 1
 
 # Escape application args
 save () {

@@ -17,7 +17,10 @@ public class ConfigUpgrader {
             changed = true;
         }
 
-        // check for more changes here
+        if (config.globalSettings == null) {
+            config.globalSettings = new Config().globalSettings;
+            changed = true;
+        }
 
         return changed;
     }
